@@ -19,7 +19,7 @@
         {
           "id": "segment-global-container",
           "title": "片段收藏",
-          "icon": "resources/icon.svg"
+          "icon": "$(notebook)"
         }
       ]
     },
@@ -27,11 +27,13 @@
       "segment-global-container": [
         {
           "id": "segmentGlobalTree",
-          "name": "我的片段"
+          "name": "我的片段",
+          "icon": "$(archive)"
         },
         {
           "id": "segmentGlobalDetected",
-          "name": "检测到的片段"
+          "name": "检测到的片段",
+          "icon": "$(search)"
         }
       ]
     },
@@ -43,12 +45,13 @@
       },
       {
         "command": "segmentGlobal.deleteSnippet",
-        "title": "删除片段",
+        "title": "删除",
         "icon": "$(trash)"
       },
       {
         "command": "segmentGlobal.renameSnippet",
-        "title": "重命名"
+        "title": "重命名",
+        "icon": "$(edit)"
       },
       {
         "command": "segmentGlobal.addCategory",
@@ -72,7 +75,8 @@
       },
       {
         "command": "segmentGlobal.copySnippet",
-        "title": "复制代码"
+        "title": "复制代码",
+        "icon": "$(copy)"
       }
     ],
     "menus": {
@@ -97,26 +101,37 @@
         {
           "command": "segmentGlobal.insertSnippet",
           "when": "view == segmentGlobalTree && viewItem == snippet",
-          "group": "inline"
+          "group": "inline@1"
+        },
+        {
+          "command": "segmentGlobal.copySnippet",
+          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "group": "inline@2"
         },
         {
           "command": "segmentGlobal.deleteSnippet",
           "when": "view == segmentGlobalTree && viewItem == snippet",
-          "group": "inline"
+          "group": "inline@3"
+        },
+        {
+          "command": "segmentGlobal.renameSnippet",
+          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "group": "inline@4"
         },
         {
           "command": "segmentGlobal.deleteSnippet",
           "when": "view == segmentGlobalTree && viewItem == category",
-          "group": "inline"
+          "group": "inline@1"
         },
         {
           "command": "segmentGlobal.renameSnippet",
-          "when": "view == segmentGlobalTree"
+          "when": "view == segmentGlobalTree && viewItem == category",
+          "group": "inline@2"
         },
         {
           "command": "segmentGlobal.collectSnippet",
           "when": "view == segmentGlobalDetected",
-          "group": "inline"
+          "group": "inline@1"
         }
       ]
     }

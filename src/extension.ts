@@ -108,14 +108,16 @@ export function activate(context: vscode.ExtensionContext) {
   // 删除片段
   const deleteSnippetCommand = vscode.commands.registerCommand(
     'segmentGlobal.deleteSnippet',
-    async (item: SnippetTreeItem | CategoryTreeItem) => {
+    async (item: SnippetTreeItem | CategoryTreeItem | undefined) => {
       if (!item) {
+        vscode.window.showWarningMessage('请选择要删除的项目');
         return;
       }
 
       if (item instanceof SnippetTreeItem) {
         const confirmed = await vscode.window.showWarningMessage(
           `确定要删除片段 "${item.snippet.name}" 吗？`,
+          { modal: true },
           '确定',
           '取消'
         );
@@ -128,6 +130,7 @@ export function activate(context: vscode.ExtensionContext) {
       } else if (item instanceof CategoryTreeItem) {
         const confirmed = await vscode.window.showWarningMessage(
           `确定要删除分类 "${item.category.name}" 及其所有片段吗？`,
+          { modal: true },
           '确定',
           '取消'
         );
@@ -144,8 +147,9 @@ export function activate(context: vscode.ExtensionContext) {
   // 重命名
   const renameCommand = vscode.commands.registerCommand(
     'segmentGlobal.renameSnippet',
-    async (item: SnippetTreeItem | CategoryTreeItem) => {
+    async (item: SnippetTreeItem | CategoryTreeItem | undefined) => {
       if (!item) {
+        vscode.window.showWarningMessage('请选择要重命名的项目');
         return;
       }
 
@@ -249,8 +253,10 @@ export function activate(context: vscode.ExtensionContext) {
   // 插入代码片段
   const insertSnippetCommand = vscode.commands.registerCommand(
     'segmentGlobal.insertSnippet',
-    async (item: SnippetTreeItem) => {
-      if (!item) {
+    async (item: SnippetTreeItem | undefined) => {
+      // 如果没有传递 item，尝试从当前选中的树节点获取
+      if (!item || !(item instanceof SnippetTreeItem)) {
+        vscode.window.showWarningMessage('请选择要插入的片段');
         return;
       }
 
@@ -260,9 +266,15 @@ export function activate(context: vscode.ExtensionContext) {
         return;
       }
 
+      const code = item.snippet?.code;
+      if (!code) {
+        vscode.window.showWarningMessage('片段代码为空');
+        return;
+      }
+
       const position = editor.selection.active;
       await editor.edit(editBuilder => {
-        editBuilder.insert(position, item.snippet.code);
+        editBuilder.insert(position, code);
       });
 
       vscode.window.showInformationMessage(`已插入: ${item.snippet.name}`);
@@ -272,8 +284,9 @@ export function activate(context: vscode.ExtensionContext) {
   // 复制代码
   const copySnippetCommand = vscode.commands.registerCommand(
     'segmentGlobal.copySnippet',
-    async (item: SnippetTreeItem) => {
-      if (!item) {
+    async (item: SnippetTreeItem | undefined) => {
+      if (!item || !(item instanceof SnippetTreeItem)) {
+        vscode.window.showWarningMessage('请选择要复制的片段');
         return;
       }
 
