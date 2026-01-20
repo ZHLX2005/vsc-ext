@@ -1,7 +1,7 @@
 {
   "name": "segment-global",
-  "displayName": "segment-global",
-  "description": "collection segment",
+  "displayName": "Segment Global - Code Snippet Manager",
+  "description": "收藏和管理代码片段，支持分支和语法识别",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.108.1"
@@ -9,15 +9,117 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "segment-global-container",
+          "title": "片段收藏",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "segment-global-container": [
+        {
+          "id": "segmentGlobalTree",
+          "name": "我的片段"
+        },
+        {
+          "id": "segmentGlobalDetected",
+          "name": "检测到的片段"
+        }
+      ]
+    },
     "commands": [
       {
-        "command": "segment-global.helloWorld",
-        "title": "Hello World"
+        "command": "segmentGlobal.addSnippet",
+        "title": "添加片段",
+        "icon": "$(add)"
+      },
+      {
+        "command": "segmentGlobal.deleteSnippet",
+        "title": "删除片段",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "segmentGlobal.renameSnippet",
+        "title": "重命名"
+      },
+      {
+        "command": "segmentGlobal.addCategory",
+        "title": "添加分类",
+        "icon": "$(folder-new)"
+      },
+      {
+        "command": "segmentGlobal.refreshSnippets",
+        "title": "刷新",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "segmentGlobal.collectSnippet",
+        "title": "收藏此片段",
+        "icon": "$(heart)"
+      },
+      {
+        "command": "segmentGlobal.insertSnippet",
+        "title": "插入代码",
+        "icon": "$(insert)"
+      },
+      {
+        "command": "segmentGlobal.copySnippet",
+        "title": "复制代码"
       }
-    ]
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "segmentGlobal.addSnippet",
+          "when": "view == segmentGlobalTree",
+          "group": "navigation"
+        },
+        {
+          "command": "segmentGlobal.addCategory",
+          "when": "view == segmentGlobalTree",
+          "group": "navigation"
+        },
+        {
+          "command": "segmentGlobal.refreshSnippets",
+          "when": "view == segmentGlobalTree || view == segmentGlobalDetected",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "segmentGlobal.insertSnippet",
+          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "group": "inline"
+        },
+        {
+          "command": "segmentGlobal.deleteSnippet",
+          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "group": "inline"
+        },
+        {
+          "command": "segmentGlobal.deleteSnippet",
+          "when": "view == segmentGlobalTree && viewItem == category",
+          "group": "inline"
+        },
+        {
+          "command": "segmentGlobal.renameSnippet",
+          "when": "view == segmentGlobalTree"
+        },
+        {
+          "command": "segmentGlobal.collectSnippet",
+          "when": "view == segmentGlobalDetected",
+          "group": "inline"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "pnpm run package",

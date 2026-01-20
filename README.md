@@ -1,71 +1,135 @@
-# segment-global README
+# Segment Global - 代码片段管理器
 
-This is the README for your extension "segment-global". After writing up a brief description, we recommend including the following sections.
+一个强大的 VSCode 代码片段收藏和管理扩展，支持自动检测和分类管理。
 
-## Features
+## 功能特性
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+### 1. 侧边栏面板
+- **我的片段**: 查看和管理所有收藏的代码片段
+- **检测到的片段**: 自动检测当前文件中的标记片段
 
-For example if there is an image subfolder under your extension project workspace:
+### 2. 代码片段标记
+使用特殊标记在代码中定义可收藏的片段：
 
-\!\[feature X\]\(images/feature-x.png\)
+```typescript
+// @ft code=start name: 数组去重
+function uniqueArray<T>(arr: T[]): T[] {
+  return Array.from(new Set(arr));
+}
+// @ft code=end
+```
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+### 3. CodeLens 可点击按钮
+在标记的代码上方显示快捷操作按钮：
+- ❤️ 收藏片段 - 一键收藏到分类
+- 📋 复制 - 复制代码到剪贴板
 
-## Requirements
+### 4. 分类管理
+- 创建多个分类来组织片段
+- 支持删除和重命名分类
+- 删除分类时自动删除其下所有片段
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+### 5. 快速操作
+- 插入片段到当前编辑器
+- 复制片段代码
+- 删除片段
+- 重命名片段
 
-## Extension Settings
+## 使用方法
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+### 标记代码片段
 
-For example:
+在代码中使用以下格式标记片段：
 
-This extension contributes the following settings:
+```javascript
+// @ft code=start name: 片段名称
+// 你的代码在这里
+// @ft code=end
+```
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+`name` 参数是可选的，如果不指定会自动生成名称。
 
-## Known Issues
+### 收藏片段
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+**方式一**: 通过侧边栏
+1. 打开"检测到的片段"面板
+2. 右键点击片段，选择"收藏此片段"
+3. 选择要保存的分类
 
-## Release Notes
+**方式二**: 通过 CodeLens
+1. 在代码编辑器中找到标记的片段
+2. 点击片段上方的"❤️ 收藏片段"按钮
+3. 选择要保存的分类
 
-Users appreciate release notes as you update your extension.
+**方式三**: 手动添加
+1. 选中要收藏的代码（或不选则收藏整个文件）
+2. 点击侧边栏的"+"按钮
+3. 填写名称和描述，选择分类
 
-### 1.0.0
+### 使用收藏的片段
 
-Initial release of ...
+1. 打开"我的片段"面板
+2. 展开分类找到想要的片段
+3. 右键点击选择"插入代码"或"复制代码"
 
-### 1.0.1
+## 项目结构
 
-Fixed issue #.
+```
+segment-global/
+├── src/
+│   ├── extension.ts              # 扩展入口
+│   ├── types.ts                  # 类型定义
+│   ├── storageManager.ts         # 存储管理
+│   ├── snippetTreeProvider.ts    # 片段树视图
+│   ├── detectedSnippetsProvider.ts # 检测片段视图
+│   ├── snippetDetector.ts        # 片段检测器
+│   └── snippetCodeLensProvider.ts # CodeLens 提供器
+├── resources/
+│   └── icon.svg                  # 扩展图标
+├── package.json                  # 扩展配置
+├── tsconfig.json                 # TypeScript 配置
+└── README.md                     # 文档
+```
 
-### 1.1.0
+## 开发说明
 
-Added features X, Y, and Z.
+### 安装依赖
+```bash
+pnpm install
+```
+
+### 编译
+```bash
+pnpm run compile
+```
+
+### 监听模式
+```bash
+pnpm run watch
+```
+
+### 调试
+1. 按 F5 启动扩展开发主机
+2. 在新窗口中测试扩展功能
+
+### 打包
+```bash
+pnpm run package
+```
+
+## 示例
+
+参见 [demo-example.ts](demo-example.ts) 查看完整的使用示例。
+
+## 更新日志
+
+### 0.0.1 (2025-01-20)
+- 初始版本发布
+- 支持代码片段标记和检测
+- 支持分类管理
+- 支持 CodeLens 快捷操作
+- 支持侧边栏视图
 
 ---
 
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+**享受高效的代码片段管理！**
