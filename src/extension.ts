@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { StorageManager } from './storageManager';
-import { SnippetTreeProvider, CategoryTreeItem, SnippetTreeItem } from './snippetTreeProvider';
+import { CategoryTreeItem, SnippetTreeItem } from './snippetTreeProvider';
+import { CodeSnippetTreeProvider } from './codeSnippetTreeProvider';
+import { CommandSnippetTreeProvider } from './commandSnippetTreeProvider';
 import { DetectedSnippetsProvider, DetectedSnippetTreeItem } from './detectedSnippetsProvider';
 import { SnippetDetector } from './snippetDetector';
 import { SnippetCodeLensProvider } from './snippetCodeLensProvider';
@@ -16,8 +18,12 @@ export function activate(context: vscode.ExtensionContext) {
   const storageManager = new StorageManager(context);
 
   // 初始化代码片段树提供器
-  const snippetTreeProvider = new SnippetTreeProvider(storageManager);
-  vscode.window.registerTreeDataProvider('segmentGlobalTree', snippetTreeProvider);
+  const codeSnippetTreeProvider = new CodeSnippetTreeProvider(storageManager);
+  vscode.window.registerTreeDataProvider('segmentGlobalCodeSnippets', codeSnippetTreeProvider);
+
+  // 初始化指令片段树提供器
+  const commandSnippetTreeProvider = new CommandSnippetTreeProvider(storageManager);
+  vscode.window.registerTreeDataProvider('segmentGlobalCommands', commandSnippetTreeProvider);
 
   // 初始化检测片段树提供器
   const detectedSnippetsProvider = new DetectedSnippetsProvider();
@@ -35,8 +41,8 @@ export function activate(context: vscode.ExtensionContext) {
   const addSnippetCommand = vscode.commands.registerCommand(
     'segmentGlobal.addSnippet',
     async () => {
-      // 获取分类列表
-      const categories = storageManager.getCategories();
+      // 只获取代码类型的分类
+      const categories = storageManager.getCategoriesByType('code');
       if (categories.length === 0) {
         vscode.window.showErrorMessage('请先创建分类');
         return;
@@ -97,10 +103,12 @@ export function activate(context: vscode.ExtensionContext) {
         code,
         language: editor.document.languageId,
         categoryId: selectedCategory.category.id,
-        description: description || undefined
+        description: description || undefined,
+        type: 'code'
       });
 
-      snippetTreeProvider.refresh();
+      codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
       vscode.window.showInformationMessage(`已添加片段: ${name}`);
     }
   );
@@ -124,7 +132,8 @@ export function activate(context: vscode.ExtensionContext) {
 
         if (confirmed === '确定') {
           await storageManager.deleteSnippet(item.snippet.id);
-          snippetTreeProvider.refresh();
+          codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
           vscode.window.showInformationMessage('已删除片段');
         }
       } else if (item instanceof CategoryTreeItem) {
@@ -137,7 +146,8 @@ export function activate(context: vscode.ExtensionContext) {
 
         if (confirmed === '确定') {
           await storageManager.deleteCategory(item.category.id);
-          snippetTreeProvider.refresh();
+          codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
           vscode.window.showInformationMessage('已删除分类');
         }
       }
@@ -175,26 +185,162 @@ export function activate(context: vscode.ExtensionContext) {
         } else {
           await storageManager.updateSnippet((item as SnippetTreeItem).snippet.id, { name: newName });
         }
-        snippetTreeProvider.refresh();
+        codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
         vscode.window.showInformationMessage('重命名成功');
       }
     }
   );
 
-  // 添加分类
-  const addCategoryCommand = vscode.commands.registerCommand(
-    'segmentGlobal.addCategory',
+  // 添加指令收藏
+  const addCommandCommand = vscode.commands.registerCommand(
+    'segmentGlobal.addCommand',
+    async () => {
+      // 只获取指令类型的分类
+      const categories = storageManager.getCategoriesByType('command');
+      if (categories.length === 0) {
+        vscode.window.showErrorMessage('请先创建分类');
+        return;
+      }
+
+      // 选择分类
+      const categoryItems = categories.map(c => ({
+        label: c.name,
+        description: '',
+        category: c
+      }));
+
+      const selectedCategory = await vscode.window.showQuickPick(categoryItems, {
+        placeHolder: '选择分类'
+      });
+
+      if (!selectedCategory) {
+        return;
+      }
+
+      // 获取指令信息
+      const name = await vscode.window.showInputBox({
+        placeHolder: '输入指令名称',
+        prompt: '给这个指令起个名字（如：安装依赖、启动服务器等）'
+      });
+
+      if (!name) {
+        return;
+      }
+
+      const command = await vscode.window.showInputBox({
+        placeHolder: '输入命令行指令',
+        prompt: '输入要保存的命令（如：npm install, npm run dev, git push 等）'
+      });
+
+      if (!command) {
+        return;
+      }
+
+      const description = await vscode.window.showInputBox({
+        placeHolder: '输入描述（可选）',
+        prompt: '添加一段描述来帮助记忆这个指令'
+      });
+
+      // 保存指令
+      await storageManager.addSnippet({
+        name,
+        code: command,
+        language: 'command',
+        categoryId: selectedCategory.category.id,
+        description: description || undefined,
+        type: 'command'
+      });
+
+      codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
+      vscode.window.showInformationMessage(`已添加指令: ${name}`);
+    }
+  );
+
+  // 添加代码分类
+  const addCodeCategoryCommand = vscode.commands.registerCommand(
+    'segmentGlobal.addCodeCategory',
     async () => {
       const name = await vscode.window.showInputBox({
         placeHolder: '输入分类名称',
-        prompt: '给新分类起个名字'
+        prompt: '给新分类起个名字',
+        validateInput: (value) => {
+          if (!value || value.trim().length === 0) {
+            return '分类名称不能为空';
+          }
+          return null;
+        }
       });
 
-      if (name) {
-        await storageManager.addCategory(name);
-        snippetTreeProvider.refresh();
-        vscode.window.showInformationMessage(`已添加分类: ${name}`);
+      if (name && name.trim()) {
+        try {
+          await storageManager.addCategory(name.trim(), 'code');
+          codeSnippetTreeProvider.refresh();
+          vscode.window.showInformationMessage(`已添加分类: ${name}`);
+        } catch (error) {
+          vscode.window.showErrorMessage(`添加分类失败: ${error}`);
+        }
       }
+    }
+  );
+
+  // 添加指令分类
+  const addCommandCategoryCommand = vscode.commands.registerCommand(
+    'segmentGlobal.addCommandCategory',
+    async () => {
+      const name = await vscode.window.showInputBox({
+        placeHolder: '输入分类名称',
+        prompt: '给新分类起个名字',
+        validateInput: (value) => {
+          if (!value || value.trim().length === 0) {
+            return '分类名称不能为空';
+          }
+          return null;
+        }
+      });
+
+      if (name && name.trim()) {
+        try {
+          await storageManager.addCategory(name.trim(), 'command');
+          commandSnippetTreeProvider.refresh();
+          vscode.window.showInformationMessage(`已添加分类: ${name}`);
+        } catch (error) {
+          vscode.window.showErrorMessage(`添加分类失败: ${error}`);
+        }
+      }
+    }
+  );
+
+  // 执行指令
+  const executeCommandCommand = vscode.commands.registerCommand(
+    'segmentGlobal.executeCommand',
+    async (item: SnippetTreeItem | undefined) => {
+      if (!item || !(item instanceof SnippetTreeItem)) {
+        vscode.window.showWarningMessage('请选择要执行的指令');
+        return;
+      }
+
+      // 检查是否为指令类型
+      const isCommand = item.snippet.type === 'command' || item.snippet.language === 'command';
+      if (!isCommand) {
+        vscode.window.showWarningMessage('请选择要执行的指令');
+        return;
+      }
+
+      const command = item.snippet.code;
+      const name = item.snippet.name;
+
+      // 创建或使用终端
+      let terminal = vscode.window.terminals.find(t => t.name === 'Segment Global');
+      if (!terminal) {
+        terminal = vscode.window.createTerminal('Segment Global');
+      }
+
+      terminal.show();
+      terminal.sendText(command);
+
+      vscode.window.showInformationMessage(`正在执行: ${name}`);
     }
   );
 
@@ -202,7 +348,8 @@ export function activate(context: vscode.ExtensionContext) {
   const refreshCommand = vscode.commands.registerCommand(
     'segmentGlobal.refreshSnippets',
     async () => {
-      snippetTreeProvider.refresh();
+      codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
 
       // 重新检测片段
       const detected = SnippetDetector.detectFromAllDocuments();
@@ -245,7 +392,8 @@ export function activate(context: vscode.ExtensionContext) {
         categoryId: selectedCategory.category.id
       });
 
-      snippetTreeProvider.refresh();
+      codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
       vscode.window.showInformationMessage(`已收藏: ${item.snippet.name}`);
     }
   );
@@ -332,7 +480,8 @@ export function activate(context: vscode.ExtensionContext) {
         categoryId: selectedCategory.category.id
       });
 
-      snippetTreeProvider.refresh();
+      codeSnippetTreeProvider.refresh();
+      commandSnippetTreeProvider.refresh();
       vscode.window.showInformationMessage(`已收藏: ${snippetName}`);
     }
   );
@@ -396,7 +545,10 @@ export function activate(context: vscode.ExtensionContext) {
     addSnippetCommand,
     deleteSnippetCommand,
     renameCommand,
-    addCategoryCommand,
+    addCodeCategoryCommand,
+    addCommandCategoryCommand,
+    addCommandCommand,
+    executeCommandCommand,
     refreshCommand,
     collectSnippetCommand,
     insertSnippetCommand,

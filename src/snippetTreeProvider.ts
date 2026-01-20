@@ -31,9 +31,19 @@ export class SnippetTreeItem extends vscode.TreeItem {
   ) {
     super(snippet.name, vscode.TreeItemCollapsibleState.None);
     this.id = snippet.id;
-    this.contextValue = 'snippet';
-    this.iconPath = new vscode.ThemeIcon('code');
-    this.description = snippet.language;
+
+    // 判断是否为指令类型
+    const isCommand = snippet.type === 'command' || snippet.language === 'command';
+    this.contextValue = isCommand ? 'command' : 'snippet';
+
+    // 根据类型显示不同图标
+    if (isCommand) {
+      this.iconPath = new vscode.ThemeIcon('terminal');
+    } else {
+      this.iconPath = new vscode.ThemeIcon('code');
+    }
+
+    this.description = isCommand ? '指令' : snippet.language;
     this.tooltip = `${snippet.name}\n${snippet.description || '无描述'}`;
   }
 }

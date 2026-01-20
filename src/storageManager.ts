@@ -15,16 +15,55 @@ export class StorageManager {
   getData(): StorageData {
     const data = this.context.globalState.get<StorageData>(StorageManager.STORAGE_KEY);
     if (!data) {
-      // 初始化默认数据
+      // 初始化默认数据 - 为代码和指令分别创建默认分类
       const defaultData: StorageData = {
         categories: [
-          { id: 'default', name: '默认分类', createdAt: Date.now() }
+          { id: 'code-default', name: '默认分类', type: 'code', createdAt: Date.now() },
+          { id: 'command-default', name: '默认分类', type: 'command', createdAt: Date.now() }
         ],
         snippets: []
       };
       this.saveData(defaultData);
       return defaultData;
     }
+
+    // 兼容旧数据 - 如果分类没有 type 字段，添加默认值
+    let needsSave = false;
+    for (const cat of data.categories) {
+      if (!cat.type) {
+        cat.type = 'code'; // 旧数据默认为代码分类
+        needsSave = true;
+      }
+    }
+
+    // 如果没有默认分类，创建它们
+    const hasCodeDefault = data.categories.some(c => c.type === 'code');
+    const hasCommandDefault = data.categories.some(c => c.type === 'command');
+
+    if (!hasCodeDefault) {
+      data.categories.push({
+        id: 'code-default',
+        name: '默认分类',
+        type: 'code',
+        createdAt: Date.now()
+      });
+      needsSave = true;
+    }
+
+    if (!hasCommandDefault) {
+      data.categories.push({
+        id: 'command-default',
+        name: '默认分类',
+        type: 'command',
+        createdAt: Date.now()
+      });
+      needsSave = true;
+    }
+
+    if (needsSave) {
+      this.saveData(data);
+    }
+
     return data;
   }
 
@@ -40,6 +79,13 @@ export class StorageManager {
    */
   getCategories(): Category[] {
     return this.getData().categories;
+  }
+
+  /**
+   * 根据类型获取分类
+   */
+  getCategoriesByType(type: 'code' | 'command'): Category[] {
+    return this.getData().categories.filter(c => c.type === type);
   }
 
   /**
@@ -101,11 +147,12 @@ export class StorageManager {
   /**
    * 添加分类
    */
-  async addCategory(name: string, parentId?: string): Promise<Category> {
+  async addCategory(name: string, type: 'code' | 'command' = 'code', parentId?: string): Promise<Category> {
     const data = this.getData();
     const newCategory: Category = {
       id: this.generateId(),
       name,
+      type,
       parentId,
       createdAt: Date.now()
     };

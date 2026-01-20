@@ -9,6 +9,7 @@ export interface Snippet {
   categoryId: string;
   createdAt: number;
   description?: string;
+  type?: 'code' | 'command';
 }
 
 /**
@@ -18,6 +19,7 @@ export interface Category {
   id: string;
   name: string;
   parentId?: string;
+  type: 'code' | 'command'; // 分类类型
   createdAt: number;
 }
 

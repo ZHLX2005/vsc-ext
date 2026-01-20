@@ -26,9 +26,14 @@
     "views": {
       "segment-global-container": [
         {
-          "id": "segmentGlobalTree",
-          "name": "我的片段",
-          "icon": "$(archive)"
+          "id": "segmentGlobalCodeSnippets",
+          "name": "代码片段",
+          "icon": "$(code)"
+        },
+        {
+          "id": "segmentGlobalCommands",
+          "name": "指令片段",
+          "icon": "$(terminal)"
         },
         {
           "id": "segmentGlobalDetected",
@@ -44,6 +49,11 @@
         "icon": "$(add)"
       },
       {
+        "command": "segmentGlobal.addCommand",
+        "title": "添加指令",
+        "icon": "$(terminal)"
+      },
+      {
         "command": "segmentGlobal.deleteSnippet",
         "title": "删除",
         "icon": "$(trash)"
@@ -54,9 +64,14 @@
         "icon": "$(edit)"
       },
       {
-        "command": "segmentGlobal.addCategory",
+        "command": "segmentGlobal.addCodeCategory",
         "title": "添加分类",
-        "icon": "$(folder-new)"
+        "icon": "$(folder)"
+      },
+      {
+        "command": "segmentGlobal.addCommandCategory",
+        "title": "添加分类",
+        "icon": "$(folder)"
       },
       {
         "command": "segmentGlobal.refreshSnippets",
@@ -77,55 +92,100 @@
         "command": "segmentGlobal.copySnippet",
         "title": "复制代码",
         "icon": "$(copy)"
+      },
+      {
+        "command": "segmentGlobal.executeCommand",
+        "title": "执行指令",
+        "icon": "$(play)"
       }
     ],
     "menus": {
       "view/title": [
         {
           "command": "segmentGlobal.addSnippet",
-          "when": "view == segmentGlobalTree",
+          "when": "view == segmentGlobalCodeSnippets",
           "group": "navigation"
         },
         {
-          "command": "segmentGlobal.addCategory",
-          "when": "view == segmentGlobalTree",
+          "command": "segmentGlobal.addCodeCategory",
+          "when": "view == segmentGlobalCodeSnippets",
+          "group": "navigation"
+        },
+        {
+          "command": "segmentGlobal.addCommand",
+          "when": "view == segmentGlobalCommands",
+          "group": "navigation"
+        },
+        {
+          "command": "segmentGlobal.addCommandCategory",
+          "when": "view == segmentGlobalCommands",
           "group": "navigation"
         },
         {
           "command": "segmentGlobal.refreshSnippets",
-          "when": "view == segmentGlobalTree || view == segmentGlobalDetected",
+          "when": "view == segmentGlobalCodeSnippets || view == segmentGlobalCommands || view == segmentGlobalDetected",
           "group": "navigation"
         }
       ],
       "view/item/context": [
         {
           "command": "segmentGlobal.insertSnippet",
-          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "when": "view == segmentGlobalCodeSnippets && viewItem == snippet",
           "group": "inline@1"
         },
         {
           "command": "segmentGlobal.copySnippet",
-          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "when": "view == segmentGlobalCodeSnippets && viewItem == snippet",
           "group": "inline@2"
         },
         {
           "command": "segmentGlobal.deleteSnippet",
-          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "when": "view == segmentGlobalCodeSnippets && viewItem == snippet",
           "group": "inline@3"
         },
         {
           "command": "segmentGlobal.renameSnippet",
-          "when": "view == segmentGlobalTree && viewItem == snippet",
+          "when": "view == segmentGlobalCodeSnippets && viewItem == snippet",
+          "group": "inline@4"
+        },
+        {
+          "command": "segmentGlobal.executeCommand",
+          "when": "view == segmentGlobalCommands && viewItem == command",
+          "group": "inline@1"
+        },
+        {
+          "command": "segmentGlobal.copySnippet",
+          "when": "view == segmentGlobalCommands && viewItem == command",
+          "group": "inline@2"
+        },
+        {
+          "command": "segmentGlobal.deleteSnippet",
+          "when": "view == segmentGlobalCommands && viewItem == command",
+          "group": "inline@3"
+        },
+        {
+          "command": "segmentGlobal.renameSnippet",
+          "when": "view == segmentGlobalCommands && viewItem == command",
           "group": "inline@4"
         },
         {
           "command": "segmentGlobal.deleteSnippet",
-          "when": "view == segmentGlobalTree && viewItem == category",
+          "when": "view == segmentGlobalCodeSnippets && viewItem == category",
           "group": "inline@1"
         },
         {
           "command": "segmentGlobal.renameSnippet",
-          "when": "view == segmentGlobalTree && viewItem == category",
+          "when": "view == segmentGlobalCodeSnippets && viewItem == category",
+          "group": "inline@2"
+        },
+        {
+          "command": "segmentGlobal.deleteSnippet",
+          "when": "view == segmentGlobalCommands && viewItem == category",
+          "group": "inline@1"
+        },
+        {
+          "command": "segmentGlobal.renameSnippet",
+          "when": "view == segmentGlobalCommands && viewItem == category",
           "group": "inline@2"
         },
         {
